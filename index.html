@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 SECURE ACCESS PANEL</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --card: #111122;
+            --border: #2a2a4a;
+            --primary: #00ffea;
+            --danger: #ff0055;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --text: #e0e0ff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .lock-icon {
+            font-size: 50px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .device-info {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(0,255,234,0.2);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #a0a0cc;
+        }
+
+        .info-value {
+            color: var(--primary);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .status-container {
+            margin: 25px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid var(--danger);
+        }
+
+        .status-container.approved {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .status-message {
+            font-size: 16px;
+            margin: 10px 0;
+            color: var(--danger);
+        }
+
+        .status-container.approved .status-message {
+            color: var(--success);
+        }
+
+        .admin-list {
+            margin: 20px 0;
+            text-align: left;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .admin-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #52525b;
+        }
+
+        .admin-status.online {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .countdown {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+
+        .controls {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #00ccbb);
+            color: black;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #cc0044);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #00cc66);
+            color: black;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-panel {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a0a0cc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #a0a0cc;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .log-container {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #a0a0cc;
+        }
+
+        .log-entry.success {
+            color: var(--success);
+        }
+
+        .log-entry.error {
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Access Screen -->
+        <div id="accessScreen">
+            <div class="lock-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1 style="font-family: 'Orbitron', sans-serif; color: var(--primary);">
+                SECURE ACCESS REQUIRED
+            </h1>
+            
+            <div class="device-info">
+                <div class="info-item">
+                    <span class="info-label">Device ID:</span>
+                    <span class="info-value" id="deviceId">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Browser:</span>
+                    <span class="info-value" id="browserInfo">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">IP Address:</span>
+                    <span class="info-value" id="ipAddress">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Time:</span>
+                    <span class="info-value" id="currentTime">Loading...</span>
+                </div>
+            </div>
+
+            <div class="status-container" id="statusContainer">
+                <div class="status-message" id="statusMessage">
+                    ⚠️ WAITING FOR ADMIN APPROVAL
+                </div>
+                <div class="countdown" id="countdown">
+                    Checking...
+                </div>
+            </div>
+
+            <div class="admin-list" id="adminList">
+                <h4 style="margin-bottom: 10px; color: var(--primary);">
+                    <i class="fas fa-user-shield"></i> Online Admins
+                </h4>
+                <!-- Admin list will be populated by JavaScript -->
+            </div>
+
+            <div class="controls" id="requestControls">
+                <button class="btn btn-primary" onclick="requestAccess()">
+                    <i class="fas fa-paper-plane"></i> REQUEST ACCESS
+                </button>
+                <button class="btn btn-danger" onclick="cancelRequest()">
+                    <i class="fas fa-times"></i> CANCEL
+                </button>
+            </div>
+        </div>
+
+        <!-- Control Panel (Hidden until approved) -->
+        <div class="control-panel" id="controlPanel">
+            <div class="panel-header">
+                <h2 style="color: var(--primary); font-family: 'Orbitron', sans-serif;">
+                    <i class="fas fa-terminal"></i> CONTROL PANEL
+                </h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="connDot" style="width: 10px; height: 10px; background: #52525b; border-radius: 50%;"></span>
+                    <span id="connectionStatus">Disconnected</span>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="onlineIds">0</div>
+                    <div class="stat-label">IDs Online</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pendingJobs">0</div>
+                    <div class="stat-label">Pending Jobs</div>
+                </div>
+            </div>
+
+            <!-- Add New ID Section -->
+            <div class="input-group">
+                <label><i class="fas fa-plus-circle"></i> ADD NEW ACCOUNT</label>
+                <input type="text" id="newPhone" placeholder="+919876543210">
+                <button class="btn btn-success" onclick="addNewAccount()" style="margin-top: 10px;">
+                    <i class="fas fa-user-plus"></i> LOGIN NEW ID
+                </button>
+            </div>
+
+            <!-- Stop All Operations -->
+            <div style="margin: 20px 0;">
+                <button class="btn btn-danger" onclick="stopAllOperations()">
+                    <i class="fas fa-stop-circle"></i> STOP ALL OPERATIONS
+                </button>
+            </div>
+
+            <!-- Main Controls -->
+            <div class="input-group">
+                <label>TARGET LINK</label>
+                <input type="text" id="targetLink" placeholder="t.me/channel_link">
+            </div>
+
+            <div class="input-group">
+                <label>QUANTITY (IDs)</label>
+                <input type="number" id="targetQty" value="50" min="1">
+            </div>
+
+            <div class="grid-buttons">
+                <button class="btn btn-primary" onclick="sendCommand('join')">
+                    <i class="fas fa-rocket"></i> JOIN
+                </button>
+                <button class="btn btn-primary" onclick="sendCommand('pro')">
+                    <i class="fas fa-crown"></i> PRO MODE
+                </button>
+                <button class="btn btn-primary" onclick="sendCommand('test')">
+                    <i class="fas fa-flask"></i> TEST
+                </button>
+                <button class="btn btn-danger" onclick="confirmLeave()">
+                    <i class="fas fa-sign-out-alt"></i> LEAVE ALL
+                </button>
+            </div>
+
+            <!-- Live Status -->
+            <div class="input-group">
+                <label><i class="fas fa-chart-line"></i> LIVE STATUS</label>
+                <div id="liveStatus" style="padding: 10px; background: rgba(0,0,0,0.3); border-radius: 5px; min-height: 50px;">
+                    Ready...
+                </div>
+            </div>
+
+            <!-- Log Container -->
+            <div class="log-container" id="logContainer">
+                <!-- Logs will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAyWXPVtqrHEN_KpFcYSdMcdCeyQrC1_7Q",
+            authDomain: "kanhiya-b3d38.firebaseapp.com",
+            databaseURL: "https://kanhiya-b3d38-default-rtdb.firebaseio.com",
+            projectId: "kanhiya-b3d38",
+            storageBucket: "kanhiya-b3d38.firebasestorage.app",
+            messagingSenderId: "234126240571",
+            appId: "1:234126240571:android:046ba9f1ed4af04299a51e"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Device Information
+        let deviceId = generateDeviceId();
+        let isApproved = false;
+        let approvalRequestId = null;
+        let checkInterval = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initDeviceInfo();
+            setupFirebaseListeners();
+            checkExistingApproval();
+            startClock();
+        });
+
+        // Generate unique device ID
+        function generateDeviceId() {
+            let storedId = localStorage.getItem('deviceId');
+            if (storedId) return storedId;
+            
+            let id = 'DEV-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            localStorage.setItem('deviceId', id);
+            return id;
+        }
+
+        // Get device information
+        function initDeviceInfo() {
+            document.getElementById('deviceId').textContent = deviceId;
+            document.getElementById('browserInfo').textContent = navigator.userAgent.split(' ')[0];
+            document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+            
+            // Get IP address
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('ipAddress').textContent = data.ip;
+                })
+                .catch(() => {
+                    document.getElementById('ipAddress').textContent = 'Unknown';
+                });
+            
+            // Show request button after 3 seconds
+            setTimeout(() => {
+                document.getElementById('requestControls').style.display = 'block';
+            }, 3000);
+        }
+
+        // Setup Firebase listeners
+        function setupFirebaseListeners() {
+            // Listen for approvals
+            const approvalsRef = database.ref('approvals/' + deviceId);
+            approvalsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.approved === true) {
+                    grantAccess();
+                }
+            });
+
+            // Listen for admin status
+            database.ref('adminStatus').on('value', (snapshot) => {
+                updateAdminList(snapshot.val());
+            });
+
+            // Listen for bot status
+            database.ref('botStatus').on('value', (snapshot) => {
+                updateBotStatus(snapshot.val());
+            });
+
+            // Listen for commands response
+            database.ref('responses/' + deviceId).on('child_added', (snapshot) => {
+                const data = snapshot.val();
+                addLog(data.message, data.type || 'info');
+                snapshot.ref.remove();
+            });
+        }
+
+        // Check if already approved
+        function checkExistingApproval() {
+            const approvalRef = database.ref('approvals/' + deviceId);
+            approvalRef.once('value').then((snapshot) => {
+                const data = snapshot.val();
+                if (data && data.approved === true) {
+                    grantAccess();
+                }
+            });
+        }
+
+        // Request access from admin
+        function requestAccess() {
+            const deviceInfo = {
+                id: deviceId,
+                browser: navigator.userAgent,
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                time: new Date().toISOString(),
+                pending: true,
+                requestedAt: Date.now()
+            };
+
+            // Create approval request
+            approvalRequestId = deviceId;
+            database.ref('accessRequests/' + deviceId).set(deviceInfo);
+
+            // Show waiting message
+            document.getElementById('statusMessage').textContent = '⏳ REQUEST SENT TO ADMIN';
+            document.getElementById('statusMessage').style.color = 'var(--warning)';
+            document.getElementById('countdown').textContent = 'Waiting for response...';
+            
+            // Disable request button
+            const requestBtn = document.querySelector('#requestControls .btn-primary');
+            requestBtn.disabled = true;
+            requestBtn.innerHTML = '<i class="fas fa-hourglass-half"></i> WAITING...';
+
+            // Start checking for approval
+            startApprovalCheck();
+        }
+
+        function startApprovalCheck() {
+            let counter = 0;
+            checkInterval = setInterval(() => {
+                counter++;
+                const dots = '.'.repeat(counter % 4);
+                document.getElementById('countdown').textContent = `Waiting${dots}`;
+                
+                // Auto refresh every 10 seconds
+                if (counter % 10 === 0) {
+                    database.ref('adminStatus').once('value').then((snapshot) => {
+                        updateAdminList(snapshot.val());
+                    });
+                }
+            }, 1000);
+        }
+
+        function cancelRequest() {
+            if (approvalRequestId) {
+                database.ref('accessRequests/' + approvalRequestId).remove();
+            }
+            clearInterval(checkInterval);
+            document.getElementById('statusMessage').textContent = '⚠️ ACCESS CANCELLED';
+            document.getElementById('countdown').textContent = 'Ready to request';
+            document.getElementById('requestControls').style.display = 'none';
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+
+        function grantAccess() {
+            clearInterval(checkInterval);
+            
+            // Update status
+            document.getElementById('statusContainer').classList.add('approved');
+            document.getElementById('statusMessage').textContent = '✅ ACCESS GRANTED!';
+            document.getElementById('statusMessage').style.color = 'var(--success)';
+            document.getElementById('countdown').textContent = 'Welcome to Control Panel';
+            
+            // Hide access screen, show control panel
+            setTimeout(() => {
+                document.getElementById('accessScreen').style.display = 'none';
+                document.getElementById('controlPanel').style.display = 'block';
+                isApproved = true;
+                
+                // Store approval in localStorage (24 hours)
+                localStorage.setItem('approvedDevice', 'true');
+                localStorage.setItem('approvalTime', Date.now());
+                
+                // Start panel functionality
+                startPanelFunctions();
+            }, 1500);
+        }
+
+        function updateAdminList(admins) {
+            const adminList = document.getElementById('adminList');
+            if (!admins) {
+                adminList.innerHTML = '<div style="color: var(--warning); text-align: center;">No admins online</div>';
+                return;
+            }
+
+            let html = '<h4 style="margin-bottom: 10px; color: var(--primary);"><i class="fas fa-user-shield"></i> Online Admins</h4>';
+            Object.entries(admins).forEach(([adminId, adminData]) => {
+                if (adminData.online) {
+                    const timeAgo = Math.floor((Date.now() - adminData.lastSeen) / 1000);
+                    html += `
+                        <div class="admin-item">
+                            <div class="admin-status online"></div>
+                            <div>
+                                <div>${adminId}</div>
+                                <small style="color: #888;">Last seen ${timeAgo}s ago</small>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            adminList.innerHTML = html;
+        }
+
+        function updateBotStatus(status) {
+            if (!status) return;
+            
+            document.getElementById('onlineIds').textContent = status.onlineIds || 0;
+            document.getElementById('pendingJobs').textContent = status.pendingJobs || 0;
+            
+            const connDot = document.getElementById('connDot');
+            const connStatus = document.getElementById('connectionStatus');
+            
+            if (status.connected) {
+                connDot.style.background = 'var(--success)';
+                connDot.style.boxShadow = '0 0 10px var(--success)';
+                connStatus.textContent = 'Connected';
+                connStatus.style.color = 'var(--success)';
+            } else {
+                connDot.style.background = 'var(--danger)';
+                connStatus.textContent = 'Disconnected';
+                connStatus.style.color = 'var(--danger)';
+            }
+        }
+
+        function startPanelFunctions() {
+            // Check connection status
+            database.ref('.info/connected').on('value', (snapshot) => {
+                if (snapshot.val() === true) {
+                    addLog('Connected to server', 'success');
+                } else {
+                    addLog('Disconnected from server', 'error');
+                }
+            });
+
+            // Update clock every second
+            setInterval(() => {
+                document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+            }, 1000);
+        }
+
+        function startClock() {
+            setInterval(() => {
+                document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+            }, 1000);
+        }
+
+        // Control Panel Functions
+        function sendCommand(type) {
+            if (!isApproved) {
+                addLog('Access not granted', 'error');
+                return;
+            }
+
+            const link = document.getElementById('targetLink').value;
+            const qty = document.getElementById('targetQty').value;
+
+            if (type !== 'leaveall' && !link) {
+                addLog('Please enter a link first!', 'error');
+                return;
+            }
+
+            const command = {
+                type: type,
+                link: link,
+                qty: parseInt(qty) || 50,
+                deviceId: deviceId,
+                timestamp: Date.now(),
+                approved: true // From approved device
+            };
+
+            addLog(`Sending command: ${type.toUpperCase()}`, 'info');
+            
+            database.ref('commands').push(command)
+                .then(() => {
+                    addLog(`✅ Command sent successfully`, 'success');
+                })
+                .catch((error) => {
+                    addLog(`❌ Error sending command: ${error}`, 'error');
+                });
+        }
+
+        function addNewAccount() {
+            const phone = document.getElementById('newPhone').value;
+            if (!phone) {
+                addLog('Please enter phone number', 'error');
+                return;
+            }
+
+            addLog(`Adding new account: ${phone}`, 'info');
+            
+            const command = {
+                type: 'new',
+                phone: phone,
+                deviceId: deviceId,
+                timestamp: Date.now(),
+                approved: true
+            };
+
+            database.ref('commands').push(command)
+                .then(() => {
+                    addLog(`✅ Account addition requested`, 'success');
+                    document.getElementById('newPhone').value = '';
+                });
+        }
+
+        function stopAllOperations() {
+            if (confirm('⚠️ STOP ALL OPERATIONS?\nThis will cancel all running tasks.')) {
+                const command = {
+                    type: 'stopall',
+                    deviceId: deviceId,
+                    timestamp: Date.now(),
+                    approved: true
+                };
+
+                database.ref('commands').push(command)
+                    .then(() => {
+                        addLog('🛑 STOP ALL command sent', 'warning');
+                    });
+            }
+        }
+
+        function confirmLeave() {
+            if (confirm('WARNING: All IDs will leave ALL channels. Continue?')) {
+                sendCommand('leaveall');
+            }
+        }
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.innerHTML = `
+                <span style="color: #888;">[${new Date().toLocaleTimeString()}]</span>
+                ${message}
+            `;
+            
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Update live status
+            if (type === 'success' || type === 'error') {
+                document.getElementById('liveStatus').innerHTML = `
+                    <div style="color: ${type === 'success' ? 'var(--success)' : 'var(--danger)'}">
+                        ${message}
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-logout after 24 hours
+        setInterval(() => {
+            const approvalTime = localStorage.getItem('approvalTime');
+            if (approvalTime && (Date.now() - approvalTime) > 24 * 60 * 60 * 1000) {
+                localStorage.removeItem('approvedDevice');
+                localStorage.removeItem('approvalTime');
+                location.reload();
+            }
+        }, 60 * 1000); // Check every minute
+    </script>
+</body>
+</html>
